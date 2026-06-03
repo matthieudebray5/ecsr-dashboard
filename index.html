@@ -1,0 +1,614 @@
+<!DOCTYPE html><script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Ecsr Dashboard",
+  "schemaVersion": 1,
+  "description": "Dashboard projet Centre de Formation TPECSR + auto-école propre (Gironde) — résumé, modèle économique, réglementation (5 agréments), planning juin 2026→fév 2027, acteurs (Salvatore BAFM, Ornikar), ressources, checklist. Source de vérité unique. Modèle révisé mai 2026."
+}
+</script>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centre de Formation ECSR — Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --primary: #1a56a0;
+    --primary-light: #e8f0fb;
+    --accent: #e8840a;
+    --accent-light: #fef3e2;
+    --green: #1a7a4a;
+    --green-light: #e6f7ee;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --orange: #d97706;
+    --orange-light: #fffbeb;
+    --purple: #7c3aed;
+    --purple-light: #f3e8ff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-400: #94a3b8;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .header {
+    background: var(--primary);
+    color: white;
+    padding: 18px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 { font-size: 17px; font-weight: 700; }
+  .header p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    background: white;
+    border-bottom: 2px solid var(--gray-200);
+    padding: 0 8px;
+    -webkit-overflow-scrolling: touch;
+    position: sticky;
+    top: 64px;
+    z-index: 99;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-400);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all .15s;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--gray-200);
+  }
+  .card h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--primary-light);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+  }
+  .kpi .val { font-size: 22px; font-weight: 800; color: var(--primary); }
+  .kpi .lbl { font-size: 11px; color: var(--gray-600); margin-top: 2px; }
+  .kpi.green { background: var(--green-light); }
+  .kpi.green .val { color: var(--green); }
+  .kpi.orange { background: var(--accent-light); }
+  .kpi.orange .val { color: var(--accent); }
+  .kpi.purple { background: var(--purple-light); }
+  .kpi.purple .val { color: var(--purple); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.green { background: var(--green-light); color: var(--green); }
+  .badge.orange { background: var(--orange-light); color: var(--orange); }
+  .badge.red { background: var(--red-light); color: var(--red); }
+  .badge.blue { background: var(--primary-light); color: var(--primary); }
+  .badge.purple { background: var(--purple-light); color: var(--purple); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--gray-100); padding: 8px 10px; text-align: left; font-weight: 600; font-size: 12px; color: var(--gray-600); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .alert.warning { background: var(--orange-light); border-left: 3px solid var(--orange); color: #7c4a00; }
+  .alert.error { background: var(--red-light); border-left: 3px solid var(--red); color: var(--red); }
+  .alert.success { background: var(--green-light); border-left: 3px solid var(--green); color: var(--green); }
+  .alert.info { background: var(--primary-light); border-left: 3px solid var(--primary); color: var(--primary); }
+  .alert.pivot { background: var(--purple-light); border-left: 3px solid var(--purple); color: var(--purple); }
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--gray-200); }
+  .tl-item { position: relative; margin-bottom: 16px; }
+  .tl-dot {
+    position: absolute;
+    left: -20px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid white;
+    background: var(--gray-400);
+  }
+  .tl-dot.active { background: var(--primary); }
+  .tl-dot.future { background: var(--gray-200); border-color: var(--gray-400); }
+  .tl-date { font-size: 11px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: .04em; }
+  .tl-title { font-size: 14px; font-weight: 600; margin: 2px 0; }
+  .tl-body { font-size: 13px; color: var(--gray-600); }
+  ul.checks { list-style: none; padding: 0; }
+  ul.checks li { padding: 6px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; display: flex; align-items: flex-start; gap: 8px; }
+  ul.checks li:last-child { border-bottom: none; }
+  ul.checks li::before { content: '☐'; font-size: 16px; color: var(--gray-400); flex-shrink: 0; margin-top: -1px; }
+  ul.checks li.done::before { content: '✅'; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .update-note { font-size: 11px; color: var(--gray-400); text-align: center; padding: 12px 0 20px; }
+  .loop-box {
+    border: 1px solid var(--primary-light);
+    background: var(--primary-light);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .loop-box .step { display: flex; gap: 10px; margin-bottom: 8px; align-items: flex-start; }
+  .loop-box .step:last-child { margin-bottom: 0; }
+  .loop-box .num { background: var(--primary); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 400px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 Centre de Formation ECSR</h1>
+  <p>Dashboard projet — Matt &amp; Loraine DEBRAY · Centre TPECSR + auto-école propre (Gironde) · Mis à jour : 30 mai 2026</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('resume')">Résumé</div>
+  <div class="tab" onclick="show('modele')">Modèle éco</div>
+  <div class="tab" onclick="show('reglementation')">Réglementation</div>
+  <div class="tab" onclick="show('timeline')">Planning</div>
+  <div class="tab" onclick="show('partenaires')">Acteurs</div>
+  <div class="tab" onclick="show('ressources')">Ressources</div>
+  <div class="tab" onclick="show('checklist')">Checklist</div>
+</div>
+
+<!-- RÉSUMÉ -->
+<div id="resume" class="section active">
+  <div class="alert pivot">
+    <span>🔄</span>
+    <span><strong>Modèle révisé (mai 2026)</strong> — Matt &amp; Loraine créent leur <strong>propre auto-école en Gironde</strong> pour assurer eux-mêmes la pratique (280h), au lieu d'externaliser chez des partenaires. Double flux de revenus + contrôle qualité total. Pivot clé : <strong>Salvatore (BAFM)</strong> pour encadrer les ATRE.</span>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Concept — la boucle</h2>
+    <div class="loop-box">
+      <div class="step"><div class="num">1</div><div>Le <strong>centre de formation TPECSR</strong> assure la théorie (910h e-learning) et recrute des apprenants</div></div>
+      <div class="step"><div class="num">2</div><div>L'<strong>auto-école propre</strong> (Matt &amp; Loraine) assure la pratique (280h) et embauche les apprenants en <strong>contrat pro ou apprentissage</strong></div></div>
+      <div class="step"><div class="num">3</div><div><strong>Salvatore (BAFM)</strong> encadre les enseignants en ATRE — condition légale obligatoire</div></div>
+      <div class="step"><div class="num">4</div><div>L'<strong>IA Coach</strong> assiste les enseignants ATRE — réduit la charge des formateurs titulaires</div></div>
+      <div class="step"><div class="num">5</div><div>Les diplômés TPECSR → débouché naturel chez <strong>Ornikar</strong> (veut ≥1 an d'expérience)</div></div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi orange"><div class="val">4 500 €</div><div class="lbl">Prix formation complète</div></div>
+    <div class="kpi green"><div class="val">70–80%</div><div class="lbl">Marge théorie estimée</div></div>
+    <div class="kpi purple"><div class="val">5</div><div class="lbl">Agréments à obtenir</div></div>
+    <div class="kpi green"><div class="val">2</div><div class="lbl">Stagiaires/mois pour le seuil</div></div>
+  </div>
+
+  <div class="card">
+    <h2>🆕 RNCP41862 — opportunité 2026</h2>
+    <p style="font-size:13px;color:var(--gray-600);">Nouvelle fiche TP ECSR active depuis le <strong>29/04/2026</strong> (remplace RNCP35329, échéance 28/04/2028 — confirmé France Compétences). Elle <strong>ouvre l'apprentissage</strong> : possibilité d'accueillir des apprentis (16–25 ans) avec une <strong>aide à l'embauche de 4 500 €/an</strong> pour l'employeur (niveau 5, &lt;250 salariés). Levier de financement supplémentaire.</p>
+    <p style="font-size:11px;color:var(--orange);margin-top:8px;">☐ À vérifier avant communication : nouveau code CPF + arrêté de référence exact, sur France Compétences / Légifrance.</p>
+  </div>
+
+  <div class="card">
+    <h2>💡 Argument clé</h2>
+    <p style="font-size:13px;color:var(--gray-600);">Former des moniteurs avec un investissement initial maîtrisé (~10–37 k€ selon le local), seuil de rentabilité à 2 stagiaires/mois. En internalisant la pratique, le foyer capte la totalité des 4 500 € (théorie + pratique) au lieu de 2 500 € seulement. Modèle scalable, sans dépendance à la présence permanente.</p>
+  </div>
+
+  <div class="card">
+    <h2>👥 Porteurs &amp; pivot</h2>
+    <table>
+      <tr><td><strong>Matt</strong></td><td>Technique, IA, automatisation, agréments, marketing, pilotage</td></tr>
+      <tr><td><strong>Loraine</strong></td><td>Pédagogie, contenu, Qualiopi, relations terrain (BEPECASER + 10 ans)</td></tr>
+      <tr><td><strong>Salvatore</strong></td><td><span class="badge purple">BAFM</span> Encadre les ATRE — pivot du modèle, à approcher en #1</td></tr>
+      <tr><td><strong>Structure</strong></td><td>SAS existante — objet social à étendre (formation pro + auto-école)</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- MODÈLE ÉCONOMIQUE -->
+<div id="modele" class="section">
+  <div class="card">
+    <h2>💰 Revenus — 4 flux</h2>
+    <table>
+      <tr><th>Flux</th><th>Prix</th><th>Cible</th></tr>
+      <tr><td>Formation complète B2C<br><span style="font-size:11px;color:var(--gray-400)">théorie 2 500 € + pratique 2 000 € (les deux en interne)</span></td><td><strong>4 500 €</strong></td><td>CPF + 12x / apprentissage</td></tr>
+      <tr><td>Théorie seule B2C</td><td><strong>2 500 €</strong></td><td>Ceux ayant déjà une auto-école</td></tr>
+      <tr><td>IA Coach abonnement B2B</td><td><strong>50–100 €/mois</strong></td><td>Auto-écoles</td></tr>
+      <tr><td>Licence annuelle B2B</td><td><strong>1 000–3 000 €/an</strong></td><td>Centres de formation</td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--gray-600);margin-top:8px;"><strong>Apprentissage (RNCP41862) :</strong> aide employeur 4 500 €/an + financement OPCO → réduit fortement le coût de la pratique en interne.</p>
+  </div>
+
+  <div class="card">
+    <h2>📊 Projections (phases)</h2>
+    <table>
+      <tr><th>Phase</th><th>Net/mois</th><th>CA HT</th><th>Condition</th></tr>
+      <tr><td>Phase 1</td><td>3 500 €</td><td>7–8 k€</td><td>Ne pas quitter Ornikar avant</td></tr>
+      <tr><td>Phase 2</td><td>5–8 k€</td><td>10–15 k€</td><td>Croissance progressive</td></tr>
+      <tr><td>Phase 3</td><td>Sans plafond</td><td>Scalable</td><td>Modèle asynchrone</td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--gray-600);margin-top:8px;"><strong>Seuil :</strong> 2 stagiaires/mois en formation complète (9 000 €) ou 3 en théorie seule (7 500 €).</p>
+  </div>
+
+  <div class="card">
+    <h2>🏦 Budget initial révisé (avec auto-école)</h2>
+    <table>
+      <tr><th>Poste</th><th>Fourchette</th></tr>
+      <tr><td>Plateforme LMS (Moodle open-source)</td><td>0–1 000 €</td></tr>
+      <tr><td>Création contenu (910h théorie)</td><td>5 000–10 000 €</td></tr>
+      <tr><td>Agréments (Qualiopi + préfectoral centre + ECSR)</td><td>3 000–5 000 €</td></tr>
+      <tr><td>Agrément exploitant auto-école</td><td>0–500 €</td></tr>
+      <tr><td>Local Gironde (aménagement + 1ʳᵉ année)</td><td>6 000–18 000 €</td></tr>
+      <tr><td>Véhicules double-commande</td><td><span class="badge green">✅ 2 déjà dispo</span> (vérifier assurance)</td></tr>
+      <tr><td>Marketing (site + pubs)</td><td>2 000–3 000 €</td></tr>
+      <tr><td><strong>Total estimé</strong></td><td><strong>~16 000–37 500 €</strong></td></tr>
+      <tr><td>Version optimisée (loyer bas)</td><td><strong>~10 000–16 000 €</strong></td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--gray-400);margin-top:8px;">Le local et l'agrément auto-école sont les postes ajoutés par rapport au modèle partenariat initial.</p>
+  </div>
+
+  <div class="card">
+    <h2>🤝 Débouché Ornikar (atout recrutement)</h2>
+    <p style="font-size:13px;color:var(--gray-600);">Ornikar recrute des enseignants avec ≥1 an d'expérience. Le circuit forme ce vivier : TPECSR → pratique en auto-école propre (contrat pro / apprentissage) → expérience acquise → recrutement Ornikar. Pour une auto-école qui recruterait, l'économie vs un CDI direct est estimée à ~27 000 €/an/stagiaire (coûts salariaux partiellement couverts par les aides).</p>
+  </div>
+</div>
+
+<!-- RÉGLEMENTATION -->
+<div id="reglementation" class="section">
+  <div class="alert warning">
+    <span>⚠️</span>
+    <span><strong>Anticiper 6 à 9 mois avant le premier stagiaire.</strong> Le modèle auto-école propre nécessite <strong>5 agréments</strong> (dont 2 préfectoraux distincts : centre + exploitant auto-école).</span>
+  </div>
+
+  <div class="card">
+    <h2>📋 Les 5 agréments obligatoires</h2>
+    <table>
+      <tr><th>Agrément</th><th>Organisme</th><th>Délai</th><th>Coût</th></tr>
+      <tr>
+        <td><strong>Déclaration d'activité (NDA)</strong></td>
+        <td>DREETS via portail MAF</td>
+        <td>Dans les 3 mois après 1er contrat</td>
+        <td>Gratuit</td>
+      </tr>
+      <tr>
+        <td><strong>Certification Qualiopi</strong></td>
+        <td>AFNOR / Bureau Veritas / SGS</td>
+        <td>3–6 mois</td>
+        <td>1 500–3 000 €</td>
+      </tr>
+      <tr>
+        <td><strong>Agrément préfectoral — centre de formation</strong></td>
+        <td>Préfecture Gironde</td>
+        <td>4 mois (silence = acceptation)</td>
+        <td>0–500 €</td>
+      </tr>
+      <tr>
+        <td><strong>Agrément exploitant auto-école</strong></td>
+        <td>Préfecture Gironde</td>
+        <td>Variable</td>
+        <td>0–500 €</td>
+      </tr>
+      <tr>
+        <td><strong>Agrément ECSR</strong></td>
+        <td>DREETS Nouvelle-Aquitaine</td>
+        <td>1–3 mois</td>
+        <td>0–500 €</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🆕 Réforme — arrêté du 9 février 2026</h2>
+    <p style="font-size:13px;color:var(--gray-600);">Applique le décret n°2025-1437 du 31/12/2025. Points utiles au projet :</p>
+    <table>
+      <tr><td>Durée de l'agrément</td><td><strong>6 ans</strong> (au lieu de 5)</td></tr>
+      <tr><td>Titulaire</td><td>Attaché à la <strong>personne morale</strong> (la SAS), plus seulement à l'exploitant</td></tr>
+      <tr><td>Local</td><td><strong>≥ 25 m²</strong>, salle d'accueil distincte de la salle de formation, entrée indépendante</td></tr>
+      <tr><td>Véhicules</td><td>&lt; 7 ans (catégories A1, A2, A, B1, B)</td></tr>
+      <tr><td>Mutualisation</td><td>Partage de locaux / véhicules / enseignants entre auto-écoles <strong>autorisé</strong> via convention écrite</td></tr>
+      <tr><td>Silence administration</td><td>4 mois sans réponse = acceptation tacite</td></tr>
+    </table>
+    <p style="font-size:11px;color:var(--orange);margin-top:8px;">Chiffres issus de la presse spécialisée — à confirmer sur le texte Légifrance (JORFTEXT000053483556).</p>
+  </div>
+
+  <div class="card">
+    <h2>🎓 Titre Pro ECSR — Rappel clé</h2>
+    <table>
+      <tr><td>Niveau</td><td>5 (Bac+2), inscrit RNCP</td></tr>
+      <tr><td>Fiche RNCP</td><td><strong>RNCP41862</strong> (depuis 29/04/2026, échéance 28/04/2028) — remplace RNCP35329</td></tr>
+      <tr><td>Délivré par</td><td>Ministère du Travail (DREETS)</td></tr>
+      <tr><td>Structure</td><td>Tronc commun (D1–D7) + CCP1 (former conducteurs) + CCP2 (sensibiliser)</td></tr>
+      <tr><td>Durée</td><td>910h centre + 280h entreprise = 1 190h</td></tr>
+      <tr><td>Référentiel</td><td>Titre : arrêté du 26 janvier 2021 (REAC + référentiel de certification) · Exploitation &amp; séquençage du centre : arrêté du 12 avril 2016. <span class="badge orange">Vérifier la version 2026 sur Légifrance</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🪪 BAFM — pourquoi Salvatore est indispensable</h2>
+    <p style="font-size:13px;color:var(--gray-600);">Pour former des moniteurs et encadrer des enseignants en ATRE, le centre doit disposer d'un <strong>BAFM</strong> (Brevet d'Aptitude à la Formation des Moniteurs, ex-FMESR). Le BEPECASER de Matt et Loraine ne suffit pas pour ce rôle de direction pédagogique. Matt peut intervenir comme <strong>formateur complémentaire</strong> (≥3 ans d'expérience) et <strong>tuteur en entreprise</strong>, mais pas comme directeur pédagogique du CFM.</p>
+  </div>
+
+  <div class="card">
+    <h2>🤖 IA Coach — Cadre légal</h2>
+    <table>
+      <tr><th>L'IA PEUT</th><th>L'IA NE PEUT PAS</th></tr>
+      <tr><td>✅ Suggérer scénarios pédagogiques</td><td>❌ Enseigner directement</td></tr>
+      <tr><td>✅ Analyser performances élèves</td><td>❌ Évaluer / valider compétences</td></tr>
+      <tr><td>✅ Générer supports et fiches</td><td>❌ Remplacer l'enseignant</td></tr>
+      <tr><td>✅ Automatiser l'administratif</td><td>❌ Prendre des décisions pédagogiques</td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--gray-600);margin-top:8px;">L'ATRE est <strong>personnelle</strong> et ne se délègue jamais à un outil. L'IA reste un assistant, jamais un acteur pédagogique.</p>
+  </div>
+
+  <div class="card">
+    <h2>📞 Contacts officiels</h2>
+    <table>
+      <tr><th>Organisme</th><th>Contact</th></tr>
+      <tr>
+        <td>DREETS Nouvelle-Aquitaine</td>
+        <td><a href="mailto:dreets-nouvelle-aquitaine@direccte.gouv.fr">dreets-nouvelle-aquitaine@direccte.gouv.fr</a><br><span style="font-size:11px;color:var(--gray-400);">Tél. à vérifier directement</span></td>
+      </tr>
+      <tr>
+        <td>Préfecture de la Gironde</td>
+        <td><a href="https://www.gironde.gouv.fr/" target="_blank">gironde.gouv.fr</a> — service éducation routière<br><span style="font-size:11px;color:var(--gray-400);">Tél. à vérifier directement</span></td>
+      </tr>
+    </table>
+    <p style="font-size:11px;color:var(--orange);margin-top:8px;">⚠️ Les numéros de téléphone sont à vérifier sur les sites officiels — ne jamais utiliser un numéro généré par IA.</p>
+  </div>
+</div>
+
+<!-- PLANNING -->
+<div id="timeline" class="section">
+  <div class="alert error">
+    <span>⛔</span>
+    <span><strong>Planning réaliste.</strong> Qualiopi seule = 3–6 mois. Premier stagiaire : <strong>janvier–février 2027</strong> si les démarches démarrent maintenant.</span>
+  </div>
+
+  <div class="card">
+    <h2>⏳ De juin 2026 au premier stagiaire</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot active"></div>
+        <div class="tl-date">Juin 2026 — Fondations</div>
+        <div class="tl-title">Décisions structurantes</div>
+        <div class="tl-body">⭐ Rencontrer Salvatore (BAFM) — priorité #1 · Décider le nom de marque (INPI) · Appel DREETS (valider le modèle auto-école propre + BAFM) · Vérifier l'objet social SAS · Rechercher un local pro en Gironde</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot active"></div>
+        <div class="tl-date">Juillet 2026 — Construction</div>
+        <div class="tl-title">Stack + contenu + devis Qualiopi</div>
+        <div class="tl-body">Plan de formation 910h (Lolo) · Installer Moodle · n8n inscription · Site vitrine Framer · Choix organisme Qualiopi + devis</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot future"></div>
+        <div class="tl-date">Août 2026 — Dossiers déposés</div>
+        <div class="tl-title">Agréments + IA Coach</div>
+        <div class="tl-body">Dépôt agrément préfectoral centre (Gironde) · Dépôt agrément exploitant auto-école · IA Coach MVP · Manuel Qualiopi (début) · Signature bail local</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot future"></div>
+        <div class="tl-date">Septembre 2026 — Qualiopi</div>
+        <div class="tl-title">Agrément ECSR + manuel finalisé</div>
+        <div class="tl-body">Dépôt agrément ECSR (DREETS) · Workflows n8n BPF + attestations · Manuel Qualiopi finalisé → soumission</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot future"></div>
+        <div class="tl-date">Octobre 2026 — Audit</div>
+        <div class="tl-title">⭐ Audit Qualiopi</div>
+        <div class="tl-body">Passer l'audit Qualiopi (audit blanc si dispo) · Lancer la campagne de pré-inscription (200–300 €)</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot future"></div>
+        <div class="tl-date">Nov.–Déc. 2026 — Recrutement &amp; agréments</div>
+        <div class="tl-title">5 premiers apprenants</div>
+        <div class="tl-body">Recruter 5 apprenants · Séquence email nurturing · Réception agréments préfectoral + auto-école (si dépôt août) · 1er contrat → NDA sur MAF</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot future"></div>
+        <div class="tl-date">Janvier–Février 2027</div>
+        <div class="tl-title">🚀 Premier stagiaire — Session A</div>
+        <div class="tl-body">Lancement de la 1ère session · Roulement Session B prévu avril–mai 2027</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Jalons bloquants</h2>
+    <table>
+      <tr><th>Jalon</th><th>Échéance</th><th>Bloquant</th></tr>
+      <tr><td>Accord Salvatore (BAFM)</td><td>Juin 2026</td><td><span class="badge red">🔴 pivot</span></td></tr>
+      <tr><td>Nom de marque déposé</td><td>Juin 2026</td><td><span class="badge red">🔴 débloque tout</span></td></tr>
+      <tr><td>Local sécurisé</td><td>Août 2026</td><td><span class="badge red">🔴 requis agréments</span></td></tr>
+      <tr><td>Qualiopi obtenu</td><td>Octobre 2026</td><td><span class="badge red">🔴 requis CPF</span></td></tr>
+      <tr><td>Agréments préf. + ECSR</td><td>Décembre 2026</td><td><span class="badge red">🔴 requis pour former</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ACTEURS -->
+<div id="partenaires" class="section">
+  <div class="card">
+    <h2>⭐ Salvatore (BAFM) — pivot du modèle</h2>
+    <div class="alert warning"><span>🔴</span><span>Sans BAFM agréé, impossible d'encadrer les ATRE → le centre ne peut pas former de moniteurs.</span></div>
+    <p style="font-size:13px;color:var(--gray-600);">Loraine a son contact. Disponible mais <strong>pas encore informé du projet</strong>. À approcher en priorité absolue avec une présentation sérieuse (vision, modèle éco, rôle du BAFM, conditions : salarié / prestataire / associé).</p>
+  </div>
+
+  <div class="card">
+    <h2>🔄 Ornikar (débouché en cours)</h2>
+    <div class="alert success"><span>✅</span><span>Partenariat en cours de discussion via Loraine — levier de débouché pour les diplômés</span></div>
+    <p style="font-size:13px;color:var(--gray-600);">Ornikar recrute des enseignants avec ≥1 an d'expérience en auto-école. <strong>Loraine</strong> est l'intermédiaire pour le partenariat ECF - Feu Vert - City Pro / Ornikar.</p>
+  </div>
+
+  <div class="card">
+    <h2>🏫 Centres de formation existants (veille)</h2>
+    <p style="font-size:13px;color:var(--gray-600);">Loraine a contacté un responsable pédagogique d'un centre de formation — échanges pour identifier les douleurs du secteur (recrutement, coûts, e-learning, admin).</p>
+    <p style="font-size:13px;color:var(--gray-600);margin-top:6px;"><strong>Piste :</strong> sous-traitance / vente de la partie e-learning à des centres qui veulent moderniser leur offre.</p>
+  </div>
+
+  <div class="card">
+    <h2>🚗 Auto-écoles agréées — réseau de référence</h2>
+    <p style="font-size:12px;color:var(--gray-600);margin-bottom:8px;">Plus des partenaires « pratique » au sens de l'ancien modèle : à conserver comme réseau / repères concurrentiels et solutions de repli ponctuelles.</p>
+    <table>
+      <tr><th>Centre</th><th>Agrément</th><th>Localisation</th></tr>
+      <tr><td>CFM de L'Étoile</td><td>F 25 024 00010</td><td>Bergerac (Dordogne)</td></tr>
+      <tr><td>Merit Formation</td><td>N°F2509500010</td><td>National</td></tr>
+      <tr><td>Derouet Formations</td><td>F05 049 00010</td><td>National</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- RESSOURCES -->
+<div id="ressources" class="section">
+  <div class="alert error">
+    <span>⛔</span>
+    <span><strong>DataDock supprimé.</strong> Remplacé par Qualiopi depuis 2022. Le NDA se dépose sur le portail <a href="https://www.monactiviteformation.pole-emploi.fr" style="color:var(--red)">MAF</a> — pas sur DataDock.</span>
+  </div>
+
+  <div class="card">
+    <h2>🔗 Liens officiels</h2>
+    <table>
+      <tr><th>Ressource</th><th>Usage</th></tr>
+      <tr><td><a href="https://www.monactiviteformation.pole-emploi.fr" target="_blank">Portail MAF</a></td><td>Déclaration d'activité (NDA) — remplace DataDock</td></tr>
+      <tr><td><a href="https://www.francecompetences.fr/recherche/rncp/41862/" target="_blank">France Compétences — RNCP41862</a></td><td>Fiche TP ECSR à jour + code CPF</td></tr>
+      <tr><td><a href="https://www.legifrance.gouv.fr/" target="_blank">Légifrance</a></td><td>Vérifier l'arrêté de référence exact</td></tr>
+      <tr><td><a href="https://nouvelle-aquitaine.dreets.gouv.fr/" target="_blank">DREETS Nouvelle-Aquitaine</a></td><td>Agrément ECSR, contacts locaux</td></tr>
+      <tr><td><a href="https://www.gironde.gouv.fr/" target="_blank">Préfecture de la Gironde</a></td><td>Agréments préfectoral centre + auto-école</td></tr>
+      <tr><td><a href="https://www.urssaf.fr/" target="_blank">Urssaf</a></td><td>Calcul des charges</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🛠️ Stack technique</h2>
+    <table>
+      <tr><th>Outil</th><th>Usage</th><th>Statut</th></tr>
+      <tr><td><a href="https://moodle.org" target="_blank">Moodle</a></td><td>LMS (plateforme formation)</td><td><span class="badge green">Recommandé</span></td></tr>
+      <tr><td><a href="https://n8n.io" target="_blank">n8n</a></td><td>Automatisation (inscriptions, BPF, attestations)</td><td><span class="badge green">En place</span></td></tr>
+      <tr><td>Claude / API Anthropic</td><td>IA Coach, génération contenu</td><td><span class="badge blue">En dev</span></td></tr>
+      <tr><td><a href="https://framer.com" target="_blank">Framer</a></td><td>Site vitrine</td><td><span class="badge orange">À faire</span></td></tr>
+      <tr><td>Google Sheets / Notion</td><td>Suivi admin, tableaux de bord</td><td><span class="badge blue">En place</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>📚 Documents du projet</h2>
+    <table>
+      <tr><th>Fichier</th><th>Contenu</th><th>Statut</th></tr>
+      <tr><td>planning-ecsr-interactif.html</td><td>Planning interactif (cases à cocher) — modèle révisé</td><td><span class="badge green">À jour</span></td></tr>
+      <tr><td>planning-lolo-matt-lm.md</td><td>Répartition des tâches Lolo / Matt / L&amp;M</td><td><span class="badge green">À jour</span></td></tr>
+      <tr><td>planning-formation-optimise-ATRE.md</td><td>Parcours apprenant : ATRE au plus tôt → Titre Pro</td><td><span class="badge green">À jour</span></td></tr>
+      <tr><td>Séquençage / Plan séance / Contenus de cours (PDF)</td><td>Contenu pédagogique TP ECSR (RNCP41862)</td><td><span class="badge green">À jour</span></td></tr>
+      <tr><td>résumé-ultime / résumé-complet / réglementation (md+pdf)</td><td>Recherche réglementaire de base + modèles de documents</td><td><span class="badge orange">v1 — modèle partenariat/Dordogne</span></td></tr>
+      <tr><td><strong>Ce dashboard + Notion</strong></td><td>🟢 Source de vérité — toujours à jour</td><td><span class="badge green">À jour</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div id="checklist" class="section">
+  <div class="card">
+    <h2>Phase 1 — Fondations (juin 2026)</h2>
+    <ul class="checks">
+      <li>⭐ Rencontrer Salvatore (BAFM) — accord de principe</li>
+      <li>Décider le nom de marque (vérif INPI + réseaux)</li>
+      <li>Appeler la DREETS Nouvelle-Aquitaine (valider le modèle auto-école propre + BAFM)</li>
+      <li>Vérifier l'objet social de la SAS (formation pro + auto-école)</li>
+      <li>Ouvrir un compte bancaire dédié au centre</li>
+      <li>Rechercher un local professionnel en Gironde</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Phase 2 — Construction (juillet 2026)</h2>
+    <ul class="checks">
+      <li>Plan de formation 910h (squelette CCP1 + CCP2) — Lolo</li>
+      <li>Installer Moodle sur Hostinger</li>
+      <li>n8n — workflow inscription apprenant</li>
+      <li>Site vitrine Framer (MVP)</li>
+      <li>Choix organisme Qualiopi + devis (AFNOR / BV / SGS)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Phase 3 — Agréments &amp; dossiers (août–sept 2026)</h2>
+    <ul class="checks">
+      <li>Dépôt agrément préfectoral centre (Préfecture Gironde)</li>
+      <li>Dépôt agrément exploitant auto-école (Préfecture Gironde)</li>
+      <li>Vérifier assurance véhicules « auto-école agréée » (couverture ATRE)</li>
+      <li>IA Coach MVP (n8n + Claude API)</li>
+      <li>Signature bail local</li>
+      <li>Dépôt agrément ECSR (DREETS)</li>
+      <li>Workflows n8n BPF + attestations</li>
+      <li>Manuel Qualiopi finalisé → soumission</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Phase 4 — Audit, lancement &amp; scalabilité (oct 2026 → 2027)</h2>
+    <ul class="checks">
+      <li>⭐ Passer l'audit Qualiopi</li>
+      <li>Lancer campagne pré-inscription Facebook / Instagram</li>
+      <li>Recruter 5 premiers apprenants + séquence nurturing n8n</li>
+      <li>Réception agréments → 1er contrat → NDA sur portail MAF</li>
+      <li>🎯 Premier stagiaire (janv.–fév. 2027) → puis Session B</li>
+      <li>Lancer abonnement IA Coach B2B (50–100 €/mois)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="update-note">Dashboard Centre de Formation ECSR · Matt &amp; Loraine DEBRAY<br>Modèle révisé (auto-école propre, Gironde) — Mis à jour par Claude, 30 mai 2026</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const map = ['resume','modele','reglementation','timeline','partenaires','ressources','checklist'];
+  tabs[map.indexOf(id)].classList.add('active');
+}
+</script>
+</body>
+</html>
